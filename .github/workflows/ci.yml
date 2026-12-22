@@ -1,4 +1,4 @@
-name: Bash Script CI
+name: CI and Docker Build
 on:
   push:
     branches: [main]
@@ -15,3 +15,14 @@ jobs:
         run: shellcheck auth.sh app_calculator.sh test.sh
       - name: Unit tests
         run: bash test.sh
+  docker-build:
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test HTTP server
+        run: |
+          docker build -t my-app:$GITHUB_SHA .
+          docker run -d -p 127.0.0.1:8080:8080 --name test_app my-app:$GITHUB_SHA
+          trap 'docker rm -f test_app' EXIT
+          curl --retry 5 --retry-connrefused --fail http://127.0.0.1:8080/
