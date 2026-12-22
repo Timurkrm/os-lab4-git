@@ -31,3 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pipx run --spec ansible-lint ansible-lint ansible_iac/setup_env.yml
+  compose-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f monitoring/docker-compose.yml config
