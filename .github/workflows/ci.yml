@@ -25,4 +25,4 @@ jobs:
           docker build -t my-app:$GITHUB_SHA .
           docker run -d -p 127.0.0.1:8080:8080 --name test_app my-app:$GITHUB_SHA
           trap 'docker rm -f test_app' EXIT
-          curl --retry 5 --retry-connrefused --fail http://127.0.0.1:8080/
+          curl --retry 5 --retry-all-errors --retry-max-time 45 --fail http://127.0.0.1:8080/
